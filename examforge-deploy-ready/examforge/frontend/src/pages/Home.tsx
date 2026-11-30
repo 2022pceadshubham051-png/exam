@@ -53,10 +53,11 @@ export default function Home() {
   if (weak?.[0] && practiceTest) picks.push({ key: "weak", to: `/exam/${practiceTest}?mode=practice&topic=${encodeURIComponent(weak[0].topic)}`, label: t("Weak topic"), line: weak[0].topic, badge: `${weak[0].accuracy}%`, icon: <TrendingDown />, tone: "bad" });
   if (due) picks.push({ key: "due", to: "/revise", label: t("Mistake notebook"), line: `${due} ${t("to revise today")}`, icon: <BookMarked />, tone: "ok" });
   if (daily?.status !== "done") picks.push({ key: "daily", to: "/daily", label: t("Daily"), line: t("Daily Challenge"), icon: <Zap />, tone: "gold" });
+  const goals = [{ label: "Daily Challenge", done: daily?.status === "done", to: "/daily" }, { label: "Finish a test today", done: done.some((a) => new Date(a.endedAt ?? 0).toDateString() === new Date().toDateString()), to: "/dashboard" }, { label: "Revise 5 cards", done: revisedToday() >= 5, to: "/revise" }];
   const promo = (open[1] ?? open[0]) && courses.length > 1 ? (open[1] ?? open[0]) : null, who = firstName(prof) || "Student";
 
   return <Shell hero><div className="stack stagger home" style={{ gap: 20 }}>
-    <HomeHero t={t} name={prof?.name} courseLabel={mine?.title ?? t("Explore courses")} courseTo={mine ? `/courses/${mine.id}` : "/courses"} target={target} streak={streak} atRisk={!!st?.atRisk && !st.doneToday} coins={coins} />
+    <HomeHero t={t} name={prof?.name} courseLabel={mine?.title ?? t("Explore courses")} courseTo={mine ? `/courses/${mine.id}` : "/courses"} target={target} streak={streak} atRisk={!!st?.atRisk && !st.doneToday} coins={coins} goalsDone={goals.filter((g) => g.done).length} goalsTotal={goals.length} />
     <div><HomeBanners slides={slides} />
       <HomeContinue title={t("{name}, pick up where you left off?", { name: who })} picks={picks} /></div>
     {promo && <HomePromo promo={{ to: `/courses/${promo.id}`, kicker: t("Featured"), title: promo.title, sub: price(promo), poster: promo.posterUrl }} />}
@@ -67,7 +68,7 @@ export default function Home() {
         <button type="button" className="chip chip-btn" onClick={() => setLang(getLang() === "en" ? "hi" : "en")} aria-label="Language"><Languages size={15} aria-hidden="true" />{getLang() === "en" ? "HI" : "EN"}</button>
       </div>
     </div>
-    {ready && <GoalRing goals={[{ label: "Daily Challenge", done: daily?.status === "done", to: "/daily" }, { label: "Finish a test today", done: done.some((a) => new Date(a.endedAt ?? 0).toDateString() === new Date().toDateString()), to: "/dashboard" }, { label: "Revise 5 cards", done: revisedToday() >= 5, to: "/revise" }]} />}
+    {ready && <GoalRing goals={goals} />}
     {editDate && <div className="card card-pad row" style={{ gap: 10 }}><label className="label" htmlFor="exdate" style={{ margin: 0 }}>{t("Exam date")}</label><input id="exdate" className="input" type="date" value={date ?? ""} min={new Date().toISOString().slice(0, 10)} onChange={(e) => { setDate(e.target.value || null); setExamDate(e.target.value || null); }} style={{ maxWidth: 190 }} /></div>}
 
     {courses.length > 0 && <section className="stack" style={{ gap: 10 }} aria-labelledby="courses-h">

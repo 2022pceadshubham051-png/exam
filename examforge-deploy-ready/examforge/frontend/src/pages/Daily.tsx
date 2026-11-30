@@ -25,7 +25,7 @@ export default function Daily() {
   const sm = d.summary;
   const share = async () => {
     const link = inviteLink(code);
-    const text = sm ? t("I got {c}/{n} right in today's ExamForge Daily Challenge{rank}{streak}! Try it: {link}", { c: sm.correct, n: sm.total, link, rank: sm.rank ? t(" (rank #{r})", { r: sm.rank }) : "", streak: d.streak.current > 1 ? t(", {s}-day streak 🔥", { s: d.streak.current }) : "" }) : link;
+    const text = sm ? t("I got {c}/{n} right in today's ExamForge Daily Challenge{rank}{streak}! Try it: {link}", { c: sm.correct, n: sm.total, link, rank: sm.rank ? t(" (rank #{r})", { r: sm.rank }) : "", streak: d.streak.current > 1 ? t(", {s}-day streak", { s: d.streak.current }) : "" }) : link;
     await shareText(text);
   };
   return <Shell narrow><div className="stack stagger" style={{ gap: 18 }}>

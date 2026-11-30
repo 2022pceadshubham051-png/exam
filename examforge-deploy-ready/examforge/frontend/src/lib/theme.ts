@@ -26,7 +26,7 @@ export function applyTheme() {
   const dark = style === "astra" || mode === "dark" || (mode === "system" && prefersDark());
   root.classList.toggle("aura", style === "aura"); root.classList.toggle("astra", style === "astra"); root.classList.toggle("dark", dark);
   root.classList.toggle("lite", getLite()); root.classList.toggle("reduce-motion", getMotion() === "reduce" || getLite()); root.dataset.skin = getSkin();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? (style === "astra" ? "#0c0a1a" : "#12101e") : "#f7f5ef");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? (style === "astra" ? "#0b0c0e" : "#121316") : "#f5f6f8");
 }
 let started = false;
 /** Call once at startup: applies the saved theme, follows OS changes while mode is "system", and syncs other tabs. */

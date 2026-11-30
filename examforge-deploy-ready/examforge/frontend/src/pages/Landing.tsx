@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"; import { Link, Navigate } from "react-router-dom";
 import { ArrowRight, Timer, BookOpenCheck, Target, ChevronDown } from "lucide-react";
-import { Traveler } from "../components/Journey"; import PublicShell from "../components/PublicShell"; import AdSlot from "../components/AdSlot"; import { getMe } from "../lib/auth"; import { SITE, TIPS } from "../lib/content"; import { getSkin, skinForExam, type Skin } from "../lib/skin";
+import { useScrollFill } from "../lib/scrollcraft"; import { Traveler } from "../components/Journey"; import PublicShell from "../components/PublicShell"; import AdSlot from "../components/AdSlot"; import { getMe } from "../lib/auth"; import { SITE, TIPS } from "../lib/content"; import { getSkin, skinForExam, type Skin } from "../lib/skin";
 
 const EXAMS = ["SSC CGL", "RRB NTPC", "UPSC Prelims", "JEE Main", "NEET UG", "Bank PO", "GATE"];
 
@@ -74,7 +74,7 @@ function Modes() {
     if (e.key === "ArrowRight") n = (i + 1) % MODES.length; else if (e.key === "ArrowLeft") n = (i + MODES.length - 1) % MODES.length; else return;
     e.preventDefault(); setM(MODES[n].id); (document.getElementById(`mode-${MODES[n].id}`) as HTMLElement | null)?.focus();
   };
-  return <section className="lp-section" aria-labelledby="modes-h">
+  return <section className="lp-section" data-reveal="rise" aria-labelledby="modes-h">
     <h2 id="modes-h">Three ways to sit the same test</h2>
     <div className="seg" role="tablist" aria-label="Test modes" onKeyDown={onKey}>
       {MODES.map(({ id, label, icon: I }) => <button key={id} id={`mode-${id}`} role="tab" type="button" aria-selected={m === id} aria-controls="mode-panel" tabIndex={m === id ? 0 : -1} onClick={() => setM(id)}><I size={16} aria-hidden="true" />{label}</button>)}
@@ -109,9 +109,9 @@ function Report() {
 }
 
 function How({ skin }: { skin?: Skin }) {
-  const [ref, on] = useInView<HTMLElement>();
+  const [ref, on] = useInView<HTMLElement>(); const fill = useScrollFill<HTMLOListElement>();
   return <section ref={ref} className={`lp-section lp-how${on ? " in" : ""}`} aria-labelledby="how-h"><h2 id="how-h">From sign-up to your first score</h2>
-    <ol className="lp-steps">
+    <ol className="lp-steps" ref={fill}>
       {[["1", "Create a free account", "Register with your email and choose your target exam. Tests for that exam are listed first."], ["2", "Take a test", "Pick timed exam mode or untimed practice. Mark questions for review and come back to them."], ["3", "Review and improve", "Read the analysis, check explanations, then practise the topics that cost you marks."]].map(([n, t, d], i) => <li key={n} style={{ ["--i" as any]: i }}><span className="n" aria-hidden="true">{n}</span><h3>{t}</h3><p>{d}</p></li>)}
     </ol><div className="rail-scene" aria-hidden="true"><div className="rail" /><div className="rail-train"><Traveler skin={skin} /></div></div></section>;
 }
@@ -146,7 +146,7 @@ export default function Landing() {
         <ExamPreview />
       </section>
 
-      <section className="lp-exams-row" aria-label="Exams you can practise for"><span>Practise for</span><ul>{EXAMS.map((e, i) => <li key={e} style={{ ["--i" as any]: i }}><button type="button" aria-pressed={pick === e} onClick={() => choose(e)}>{e}</button></li>)}</ul></section>
+      <section className="lp-exams-row" data-reveal="fade" aria-label="Exams you can practise for"><span>Practise for</span><ul>{EXAMS.map((e, i) => <li key={e} style={{ ["--i" as any]: i }}><button type="button" aria-pressed={pick === e} onClick={() => choose(e)}>{e}</button></li>)}</ul></section>
       {pick && <p className="lp-skin-hint" role="status">That is how ExamForge looks for {pick}. Your theme follows your exam once you sign up.</p>}
 
       <Modes />
@@ -154,16 +154,16 @@ export default function Landing() {
 
       <How skin={skin} />
 
-      <section className="lp-split lp-faq" aria-labelledby="faq-h">
+      <section className="lp-split lp-faq" data-reveal="rise" aria-labelledby="faq-h">
         <div><h2 id="faq-h">Before you start</h2><p className="lp-lead">Short answers to what students ask first.</p></div>
-        <div>{FAQ.map(([q, a]) => <details key={q}><summary>{q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
+        <div>{FAQ.map(([q, a]) => <details key={q} data-reveal="fade"><summary>{q}<ChevronDown size={18} aria-hidden="true" /></summary><p>{a}</p></details>)}</div>
       </section>
 
-      <section className="lp-section" aria-labelledby="tips-h"><div className="row between" style={{ marginBottom: 12 }}><h2 id="tips-h">Exam preparation tips</h2><Link className="btn btn-sm" to="/tips">All articles<ArrowRight size={14} aria-hidden="true" /></Link></div>
-        <div className="lp-tips">{TIPS.slice(0, 3).map((t) => <Link key={t.slug} to={`/tips/${t.slug}`} className="lp-tip"><b>{t.title}</b><span className="sub">{t.summary}</span></Link>)}</div></section>
+      <section className="lp-section" data-reveal="rise" aria-labelledby="tips-h"><div className="row between" style={{ marginBottom: 12 }}><h2 id="tips-h">Exam preparation tips</h2><Link className="btn btn-sm" to="/tips">All articles<ArrowRight size={14} aria-hidden="true" /></Link></div>
+        <div className="lp-tips">{TIPS.slice(0, 3).map((t) => <Link key={t.slug} to={`/tips/${t.slug}`} className="lp-tip" data-reveal="rise"><b>{t.title}</b><span className="sub">{t.summary}</span></Link>)}</div></section>
 
       <AdSlot />
-      <section className="lp-cta" aria-label="Get started"><div><h2>Take your first mock test today</h2><p>Free to register. Pick a test and start in under a minute.</p></div><Link className="btn btn-primary btn-lg" to="/login">Create your account<ArrowRight size={18} aria-hidden="true" /></Link></section>
+      <section className="lp-cta" data-reveal="rise" aria-label="Get started"><div><h2>Take your first mock test today</h2><p>Free to register. Pick a test and start in under a minute.</p></div><Link className="btn btn-primary btn-lg" to="/login">Create your account<ArrowRight size={18} aria-hidden="true" /></Link></section>
     </div>
   </PublicShell>;
 }

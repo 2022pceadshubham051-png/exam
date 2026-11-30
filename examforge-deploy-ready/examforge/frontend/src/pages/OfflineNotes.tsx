@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"; import { Link } from "react-router-dom";
 import { CloudOff, FileText, ExternalLink, ChevronLeft, Trash2, Bookmark, Play, WifiOff, Film } from "lucide-react";
-import Shell from "../components/Shell"; import Notes from "../components/Notes"; import { Empty, PageHeader, SkeletonRows } from "../components/ui";
+import Shell from "../components/Shell"; import Notes from "../components/Notes"; import { NoteButton } from "../components/NoteViewer"; import { Empty, PageHeader, SkeletonRows } from "../components/ui";
 import CoursePlayer, { type PlayerApi } from "../components/CoursePlayer"; import { listVideos, removeVideo, type SavedVideo } from "../lib/offlineVideo"; import { useT } from "../lib/i18n"; import { listOffline, removeOffline, type OfflineLesson } from "../lib/offline"; import { clock } from "../components/CoursePlayer";
 
 /** Lecture notes the student saved on this device. Works without internet (text and links only, never the video). */
@@ -25,7 +25,7 @@ export default function OfflineNotes() {
       <button type="button" className="btn btn-sm" style={{ justifySelf: "start" }} onClick={() => setOpenId(null)}><ChevronLeft size={14} aria-hidden="true" />{t("All saved notes")}</button>
       <div><span className="sub">{cur.courseTitle}{cur.subject ? ` · ${cur.subject}` : ""}</span><h2 className="card-title" style={{ margin: 0 }}>{cur.title}</h2></div>
       {cur.notes && <Notes text={cur.notes} />}
-      {cur.notesUrl && <a className="btn btn-sm" style={{ justifySelf: "start" }} href={cur.notesUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} aria-hidden="true" />{t("Open notes (PDF / link)")}</a>}
+      {cur.notesUrl && <NoteButton note={{ lessonId: cur.lessonId, courseId: cur.courseId, courseTitle: cur.courseTitle, subject: cur.subject, title: cur.title, hasText: false, hasPdf: true }} />}
       {cur.myNotes.length > 0 && <div className="stack" style={{ gap: 6 }}><b>{t("My notes & bookmarks")}</b><ul className="ln-list">{cur.myNotes.map((n) => <li key={n.id} className={`ln-item ${n.kind === "BOOKMARK" ? "bm" : ""}`}><span className="ln-time static">{n.kind === "BOOKMARK" ? <Bookmark size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}{clock(n.atSec)}</span><span className="ln-text">{n.text || t("Bookmark")}</span></li>)}</ul></div>}
     </article>
     : groups.length ? groups.map(([course, ls]) => <section key={course} className="stack" style={{ gap: 8 }}><h2 className="card-title" style={{ margin: 0 }}>{course}</h2>

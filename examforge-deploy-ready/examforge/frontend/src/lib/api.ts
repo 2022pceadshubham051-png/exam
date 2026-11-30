@@ -52,3 +52,13 @@ export function swr<T = any>(path: string, cb: (v: T, fresh: boolean) => void): 
   const p = inflight.get(path) ?? api<T>(path).finally(() => inflight.delete(path)); inflight.set(path, p);
   return p.then((v) => { writeC(path, v); cb(v, true); }, (e) => { if (hit === undefined) throw e; });
 }
+
+/** Raw file from the API (a PDF), with the same login and device headers. Throws the server's message on failure. */
+export async function apiBytes(path: string): Promise<ArrayBuffer> {
+  const c = new AbortController(), to = window.setTimeout(() => c.abort(), 60000);
+  try {
+    const r = await fetch(apiBase() + "/api" + path, { headers: { Authorization: `Bearer ${tok()}`, "X-Device-Id": deviceId() }, signal: c.signal });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error ?? `Request failed (${r.status})`); }
+    return await r.arrayBuffer();
+  } catch (e: any) { throw e?.name === "AbortError" ? new Error("This is taking too long. Check your connection and try again.") : e; } finally { window.clearTimeout(to); }
+}

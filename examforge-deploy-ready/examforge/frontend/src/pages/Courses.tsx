@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"; import { Link, useParams, useSearchParams } from "react-router-dom";
-import { GraduationCap, PlayCircle, CircleCheck, Circle, FileText, ExternalLink, ChevronLeft, ChevronRight, Hourglass, Search, Hand, TrainFront, BookOpen, CloudDownload, CloudOff, Share2, Link2, WifiOff, Download, Trash2, ClipboardCheck, History } from "lucide-react";
+import { GraduationCap, PlayCircle, CircleCheck, Circle, FileText, ExternalLink, ChevronLeft, ChevronRight, Hourglass, Search, Hand, TrainFront, BookOpen, CloudDownload, CloudOff, Share2, Link2, WifiOff, Download, Trash2, ClipboardCheck, History, Radio, CalendarClock, Clock3 } from "lucide-react";
 import { CoursesHero } from "../components/HomeUI"; import { cachedProfile } from "../lib/profile"; import Shell from "../components/Shell"; import Poster from "../components/Poster"; import { Empty, PageHeader, SkeletonRows, toast } from "../components/ui";
 import Certificate from "../components/Certificate"; import { confetti } from "../components/Confetti"; import { sfx } from "../lib/game";
-import Notes from "../components/Notes"; import CoursePlayer, { type PlayerApi } from "../components/CoursePlayer"; import LessonNotes, { type LessonNote } from "../components/LessonNotes";
+import Notes from "../components/Notes"; import { NoteButton } from "../components/NoteViewer"; import CoursePlayer, { type PlayerApi } from "../components/CoursePlayer"; import LessonNotes, { type LessonNote } from "../components/LessonNotes";
 import CourseRoute, { trainSpot, buildStops } from "../components/CourseRoute"; import Doubts from "../components/Doubts"; import CourseReviews, { RatingLine } from "../components/CourseReviews"; import EnrollBox from "../components/EnrollBox"; import PushToggle from "../components/PushToggle";
 import { api } from "../lib/api"; import { clock } from "../components/CoursePlayer"; import { useT } from "../lib/i18n"; import { rupees, shareUrl, courseUrl } from "../lib/courses"; import { getMe } from "../lib/auth"; import { useSeo } from "../lib/seo";
 import { getOffline, removeOffline, saveOffline, savedIds, listOffline } from "../lib/offline"; import { getVideo, removeVideo, downloadVideo, type SavedVideo } from "../lib/offlineVideo";
@@ -17,16 +17,48 @@ function Badge({ s }: { s: string | null }) {
   return null;
 }
 
+const when = (iso: string) => { const d = new Date(iso); return { day: d.toLocaleDateString("en-IN", { day: "numeric" }), mon: d.toLocaleDateString("en-IN", { month: "short" }), time: d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }), wd: d.toLocaleDateString("en-IN", { weekday: "short" }) }; };
+const until = (iso: string, now: number) => { const m = Math.max(0, Math.round((+new Date(iso) - now) / 60000)); return m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+
+/** Live classes, kept apart from the recorded courses: what is on now, what is coming, and recent classes with a recording. */
+function LiveClasses() {
+  const t = useT(); const [list, setList] = useState<any[] | null>(null); const [now, setNow] = useState(Date.now());
+  useEffect(() => { const load = () => api("/live-classes").then((d) => setList(Array.isArray(d) ? d : [])).catch(() => setList([])); void load(); const id = setInterval(() => { setNow(Date.now()); void load(); }, 60_000); return () => clearInterval(id); }, []);
+  if (!list) return null;
+  const liveNow = list.filter((c) => c.state === "LIVE" || (c.state === "UPCOMING" && +new Date(c.startsAt) - now <= 0));
+  const soon = list.filter((c) => c.state === "UPCOMING" && !liveNow.includes(c)).sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
+  const past = list.filter((c) => c.state === "ENDED" && c.recordingUrl).sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt)).slice(0, 3);
+  const to = (c: any) => `/courses/${c.course?.slug ?? c.course?.id}`;
+  const action = (c: any, primary: boolean) => c.locked ? <Link className="btn btn-sm" to={to(c)}>{t("Enroll to join")}</Link>
+    : c.joinUrl ? <a className={`btn btn-sm ${primary ? "btn-primary" : ""}`} href={c.joinUrl} target="_blank" rel="noopener noreferrer"><Radio size={14} aria-hidden="true" />{t("Join class")}</a> : null;
+  return <section className="lv" aria-labelledby="lv-h">
+    <div className="row between"><h2 className="section-h" id="lv-h">{t("Live classes")}</h2></div>
+    {!liveNow.length && !soon.length && !past.length ? <div className="card card-pad lv-empty"><CalendarClock size={22} aria-hidden="true" /><div><b>{t("No live classes scheduled yet")}</b><p className="sub">{t("Live classes for your courses will appear here.")}</p></div></div> : <>
+    {liveNow.map((c) => <div key={c.id} className="lv-now"><div className="lv-now-t"><span className="lv-badge"><i aria-hidden="true" />{t("Live now")}</span><h3>{c.title}</h3><p>{[c.teacher, c.course?.title].filter(Boolean).join(" · ")}</p></div>{c.locked ? <Link className="btn" to={to(c)}>{t("Enroll to join")}</Link> : c.joinUrl && <a className="btn lv-join" href={c.joinUrl} target="_blank" rel="noopener noreferrer"><Radio size={16} aria-hidden="true" />{t("Join class")}</a>}</div>)}
+    {soon.length > 0 && <div className="lv-grid">{soon.slice(0, 6).map((c) => { const w = when(c.startsAt); return <article key={c.id} className="card lv-card">
+      <div className="lv-date" aria-hidden="true"><b>{w.day}</b><span>{w.mon}</span></div>
+      <div className="lv-body"><b className="lv-title">{c.title}</b><span className="sub">{[c.teacher, c.course?.title].filter(Boolean).join(" · ") || "ExamForge"}</span>
+        <div className="lv-meta"><span><Clock3 size={14} aria-hidden="true" />{w.wd}, {w.time} · {c.durationMin} min</span></div></div>
+      <div className="lv-foot"><span className="sub">{t("Starts in")} {until(c.startsAt, now)}</span>{action(c, false)}</div></article>; })}</div>}
+    {past.length > 0 && <div className="lv-past"><b className="sub">{t("Recent classes")}</b>{past.map((c) => <a key={c.id} className="lv-rec" href={c.recordingUrl} target="_blank" rel="noopener noreferrer"><PlayCircle size={16} aria-hidden="true" /><span>{c.title}</span><small>{when(c.startsAt).day} {when(c.startsAt).mon}</small><span className="lv-rec-go">{t("Watch recording")}<ExternalLink size={13} aria-hidden="true" /></span></a>)}</div>}</>}
+  </section>;
+}
+
 /** Course catalogue: every published course, with my enrolled courses first. */
 export default function Courses() {
   const t = useT(); const [list, setList] = useState<any[] | null>(null); const [tab, setTab] = useState<"all" | "mine">("all"); const [err, setErr] = useState(""); const [q, setQ] = useState(""); const [exam, setExam] = useState("");
   useEffect(() => { api("/courses").then((d) => setList(Array.isArray(d) ? d : [])).catch((e) => { setErr(e.message); setList([]); }); }, []);
   const mine = useMemo(() => (list ?? []).filter((c) => c.enrollment), [list]);
+  const resume = useMemo(() => mine.filter((c) => c.enrollment === "ACTIVE" && c.progress > 0 && c.progress < 100).slice(0, 3), [mine]);
   const exams = useMemo(() => [...new Set((list ?? []).map((c) => c.examName).filter(Boolean))] as string[], [list]);
   const shown = useMemo(() => { const n = q.trim().toLowerCase(); return (tab === "mine" ? mine : list ?? []).filter((c) => (!exam || c.examName === exam) && (!n || `${c.title} ${c.examName ?? ""} ${c.description ?? ""}`.toLowerCase().includes(n))); }, [tab, mine, list, q, exam]);
   return <Shell hero><div className="stack stagger" style={{ gap: 20 }}>
-    <CoursesHero t={t} name={cachedProfile()?.name} q={q} setQ={setQ} tab={tab} setTab={setTab} mineCount={mine.length} exams={exams} exam={exam} setExam={setExam} actions={<><PushToggle /><Link className="btn btn-sm" to="/offline-notes"><CloudDownload size={15} aria-hidden="true" />{t("Offline notes")}</Link></>} />
+    <CoursesHero t={t} name={cachedProfile()?.name} q={q} setQ={setQ} tab={tab} setTab={setTab} mineCount={mine.length} exams={exams} exam={exam} setExam={setExam} actions={<><PushToggle /><Link className="btn btn-sm" to="/notes"><FileText size={15} aria-hidden="true" />{t("Notes library")}</Link><Link className="btn btn-sm" to="/offline-notes"><CloudDownload size={15} aria-hidden="true" />{t("Offline notes")}</Link></>} />
     {err && <div className="alert alert-bad" role="alert">{err}</div>}
+    {tab === "all" && !q && !exam && <LiveClasses />}
+    {tab === "all" && !q && !exam && resume.length > 0 && <section className="stack" style={{ gap: 12 }} aria-labelledby="cont-h"><h2 className="section-h" id="cont-h">{t("Continue learning")}</h2>
+      <div className="cont-row">{resume.map((c) => <Link key={c.id} to={`/courses/${c.slug ?? c.id}`} className="card cont-card tap-card"><div className="cont-thumb"><Poster src={c.posterUrl} title={c.title} /></div><div className="cont-t"><b className="ellipsis">{c.title}</b><div className="bar" role="progressbar" aria-valuenow={c.progress} aria-valuemin={0} aria-valuemax={100} aria-label={t("Progress")}><i style={{ width: `${c.progress}%` }} /></div><span className="sub">{c.progress}% {t("complete")}</span></div></Link>)}</div></section>}
+    <div className="row between"><h2 className="section-h">{tab === "mine" ? t("My courses") : t("Courses")}</h2>{list && <span className="sub">{shown.length}</span>}</div>
     {!list ? <SkeletonRows rows={3} /> : shown.length ? <div className="course-grid">{shown.map((c) => <Link key={c.id} to={`/courses/${c.slug ?? c.id}`} className="card course-card tap-card">
       <Poster src={c.posterUrl} title={c.title} />
       <div className="course-body">
@@ -157,7 +189,7 @@ export function CourseDetail() {
             {!lesson.offlineCopy && <div className="row" style={{ gap: 6, flexWrap: "wrap" }}><button type="button" className="btn btn-sm" disabled={offBusy} onClick={toggleSaved}>{isSaved ? <CloudOff size={15} aria-hidden="true" /> : <CloudDownload size={15} aria-hidden="true" />}{isSaved ? t("Remove offline copy") : t("Save notes offline")}</button>
               {flat.filter((x: any) => x.hasNotes).length > 1 && <button type="button" className="btn btn-sm" disabled={offBusy} onClick={saveAll}>{t("Save all notes of this course")}</button>}</div>}</div>
           {lesson.notes && <Notes text={lesson.notes} />}
-          {lesson.notesUrl && <a className="btn btn-sm" style={{ justifySelf: "start" }} href={lesson.notesUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={15} aria-hidden="true" />{t("Open notes (PDF / link)")}</a>}
+          {lesson.notesUrl && !lesson.offlineCopy && <NoteButton note={{ lessonId: lesson.id, courseId: c.id, courseTitle: c.title, subject: flat.find((x: any) => x.id === lesson.id)?.subject ?? "", title: lesson.title, hasText: false, hasPdf: true }} />}
         </div>}
         {lesson?.quiz && !lesson.offlineCopy && (cur.quiz && lesson.done && !cur.quiz.taken
           ? <div className="card card-pad hold-card" role="status"><span className="hold-lamp" aria-hidden="true" /><div style={{ flex: 1, minWidth: 0 }}><b>{t("Train on hold at the quiz signal")}</b><p className="sub" style={{ margin: 0 }}>{lesson.quiz.name} · {t("Take the quiz to clear the signal and move on to the next station.")}</p></div><Link className="btn btn-primary" to={`/exam/${lesson.quiz.id}`}>{t("Start quiz")}</Link></div>
