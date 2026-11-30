@@ -235,7 +235,7 @@ export default function CourseRoute({ c, lid, open, t, wide, active }: { c: any;
   useEffect(() => {
     if (!active) return; const before = prevDone.current; prevDone.current = stats.done; const pm = prevMasters.current; prevMasters.current = new Set(masters); if (before === null || stats.done <= before) return;
     const fresh = pm ? masters.filter((id) => !pm.has(id)) : [];
-    if (!spot) { window.setTimeout(() => sfx("master"), 650); confetti(110); toast(t("Route complete! You reached the last station. 🎉"), "ok"); return; }
+    if (!spot) { window.setTimeout(() => sfx("master"), 650); confetti(110); toast(t("Route complete. You reached the last station"), "ok"); return; }
     if (fresh.length) { const m = subjects.find((x) => x.id === fresh[0]); window.setTimeout(() => sfx("master"), 650); confetti(140, { x: 0.5, y: 0.3 }); toast(t("Station Master badge earned: {name}", { name: m?.name ?? "" }), "ok"); return; }
     const s = subjects.find((x) => x.id === spot.subjectId), first = s ? buildStops(s).findIndex((x) => !x.done) === 0 : false;
     if (first) confetti(70, { x: 0.5, y: 0.3 });

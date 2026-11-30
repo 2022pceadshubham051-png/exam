@@ -1,4 +1,4 @@
-import { TrainLoader } from "./Journey"; import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"; import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { ScrollProgress } from "../lib/scrollcraft"; import { TrainLoader } from "./Journey"; import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"; import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { House, LayoutDashboard, Timer, Users, ShieldCheck, UserRound, Compass, GraduationCap } from "lucide-react"; import { useT } from "../lib/i18n";
 import { getMe } from "../lib/auth"; import Tutorial from "./Tutorial"; import LevelUp from "./LevelUp"; import { BrandLockup } from "./LogoMark"; import { SiteFooter } from "./PublicShell"; import UserMenu from "./UserMenu";
 import { startSync } from "../lib/sync"; import { loadProfile, refreshCoins, cachedCoins, cachedProfile } from "../lib/profile";
@@ -25,8 +25,9 @@ export default function Shell({ children, narrow, hero }: { children: ReactNode;
     let r1 = 0, r2 = 0; if (lastPill) { r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(place); }); } else place(); window.addEventListener("resize", place); document.fonts?.ready.then(place).catch(() => {}); return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); window.removeEventListener("resize", place); };
   }, [loc.pathname]);
   return <>
+    <ScrollProgress />
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className={`nav ${hero ? "nav-hero" : ""}`}><div className="nav-in">
+    <header className={`nav nav-side ${hero ? "nav-hero" : ""}`}><div className="nav-in">
       <Link to="/courses" className="brand" aria-label="ExamForge home"><BrandLockup size={32} onDark /></Link>
       <nav className={`nav-links app-nav ${pill ? "has-pill" : ""}`} aria-label="Main" ref={navRef}>{pill && <span className="nav-pill" aria-hidden="true" style={{ transform: `translateX(${pill.x}px)`, width: pill.w }} />}
         {admin ? <><NavLink to="/admin" end className={cls}><ShieldCheck size={17} aria-hidden="true" /><span>Admin</span></NavLink><NavLink to="/admin/courses" className={cls}><GraduationCap size={17} aria-hidden="true" /><span>Courses</span></NavLink></> : <>

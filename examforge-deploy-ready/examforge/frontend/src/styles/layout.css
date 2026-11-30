@@ -9,7 +9,7 @@
   .wordmark .wm-exam, .wordmark .wm-forge { font-weight: 900; }
   .wm-exam { color: var(--text); }
   .wm-forge { color: var(--gold-text); }
-  .on-dark .wm-exam { color: #fff; } .on-dark .wm-forge { color: #f2c14e; } .on-dark .wordmark { text-shadow: 0 2px 8px rgb(0 0 0 / .35); font-size: 1.5rem; }
+  .on-dark .wm-exam { color: #fff; } .on-dark .wm-forge { color: #4cb1ff; } .on-dark .wordmark { text-shadow: 0 2px 8px rgb(0 0 0 / .35); font-size: 1.5rem; }
   .brand-tag { display: block; margin-top: 3px; font-size: .62rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
   .on-dark .brand-tag { color: #bdb4e6; }
 
@@ -47,7 +47,7 @@
   .page-head .sub { margin-top: 4px; font-size: var(--fs-md); max-width: 62ch; }
 
   /* splash: one calm logo reveal per browser session */
-  .splash { position: fixed; inset: 0; z-index: var(--z-splash); display: grid; place-items: center; background: #1a1138; transition: opacity .45s var(--ease); cursor: pointer; }
+  .splash { position: fixed; inset: 0; z-index: var(--z-splash); display: grid; place-items: center; background: #262a30; transition: opacity .45s var(--ease); cursor: pointer; }
   .splash.out { opacity: 0; pointer-events: none; }
   .splash img { width: min(340px, 74vw); height: auto; animation: fade-up .6s var(--ease) both; }
 

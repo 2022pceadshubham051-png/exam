@@ -9,5 +9,5 @@ export default function Splash() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [show]);
   if (!show) return null;
-  return <div className={`splash ${out ? "out" : ""}`} aria-hidden="true" onClick={() => setOut(true)}><img src="/brand/logo-full-640.png" width={640} height={182} alt="" draggable={false} /></div>;
+  return <div className={`splash ${out ? "out" : ""}`} aria-hidden="true" onClick={() => setOut(true)}><img className="logo-mark" src="/brand/logo-mark-512.png" width={160} height={160} alt="" draggable={false} /></div>;
 }

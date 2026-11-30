@@ -6,19 +6,26 @@ import { api } from "../lib/api"; import { BrandLockup } from "./LogoMark"; impo
 type T = (k: string, v?: Record<string, string | number>) => string;
 
 /** Top of the home screen: quick tiles, the course pill, search and the category row, on a brand gradient. */
-export function HomeHero({ t, name, courseLabel, courseTo, target, streak, atRisk, coins }: { t: T; name?: string; courseLabel: string; courseTo: string; target: string | null; streak: number; atRisk?: boolean; coins: number }) {
+export function HomeHero({ t, name, courseLabel, courseTo, target, streak, atRisk, coins, goalsDone, goalsTotal }: { t: T; name?: string; courseLabel: string; courseTo: string; target: string | null; streak: number; atRisk?: boolean; coins: number; goalsDone: number; goalsTotal: number }) {
   const nav = useNavigate(); const [q, setQ] = useState("");
   const cats: [string, string, ReactNode][] = [[t("For You"), "/home", <Sparkles size={24} />], [t("Mock Tests"), "/dashboard", <ClipboardList size={24} />], [t("Notebook"), "/notebook", <BookMarked size={24} />], [t("Duel"), "/duel", <Swords size={24} />], [t("Rooms"), "/rooms", <Users size={24} />], [t("Rankings"), "/leaderboard", <Trophy size={24} />], [t("Lecture Pace"), "/lecture-pace", <Timer size={24} />], [t("Progress"), "/progress", <TrendingUp size={24} />]];
   const go = (e: React.FormEvent) => { e.preventDefault(); const s = q.trim(); nav(s ? `/dashboard?q=${encodeURIComponent(s)}` : "/dashboard"); };
   return <section className="hx-hero" aria-label="ExamForge">
     <div className="hx-top"><Link to="/courses" aria-label="ExamForge home"><BrandLockup size={28} onDark /></Link><UserMenu name={name} /></div>
-    <div className="hx-row">
-      <Link to={courseTo} className="hx-pill"><GraduationCap size={20} aria-hidden="true" /><span className="hx-pill-t"><small>{target ?? t("Courses")}</small><b>{courseLabel}</b></span><ChevronDown size={18} aria-hidden="true" /></Link>
-      <Link to="/daily" className={`hx-stat ${atRisk ? "risk" : ""}`} aria-label={`${streak} ${t("day streak")}`}><Flame size={18} aria-hidden="true" /><b>{streak}</b></Link>
-      <Link to="/shop" className="hx-stat gold" aria-label={t("Shop")}><span className="coin" aria-hidden="true" /><b>{coins}</b></Link>
+    <div className="hx-main">
+      <div className="hx-left">
+        <div className="hx-row">
+          <Link to={courseTo} className="hx-pill"><GraduationCap size={20} aria-hidden="true" /><span className="hx-pill-t"><small>{target ?? t("Courses")}</small><b>{courseLabel}</b></span><ChevronDown size={18} aria-hidden="true" /></Link>
+        </div>
+        <form className="hx-search" onSubmit={go} role="search"><Search size={22} aria-hidden="true" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search tests, courses…")} aria-label={t("Search tests, courses…")} enterKeyHint="search" />
+          <Link to="/dashboard" className="hx-filter" aria-label={t("Mock Tests")}><SlidersHorizontal size={20} /></Link></form>
+      </div>
+      <div className="hx-rings">
+        <Link to="/daily" className={`hx-ring ${atRisk ? "risk" : ""}`}><span className="hx-ring-c"><b>{streak}</b></span><span className="hx-ring-l"><Flame size={14} aria-hidden="true" />{t("day streak")}</span></Link>
+        <Link to="/shop" className="hx-ring"><span className="hx-ring-c"><b>{coins}</b></span><span className="hx-ring-l">{t("Coins")}</span></Link>
+        <Link to="/daily" className="hx-ring"><span className="hx-ring-c"><b>{goalsDone}/{goalsTotal}</b></span><span className="hx-ring-l">{t("Today's goals")}</span></Link>
+      </div>
     </div>
-    <form className="hx-search" onSubmit={go} role="search"><Search size={22} aria-hidden="true" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Search tests, courses…")} aria-label={t("Search tests, courses…")} enterKeyHint="search" />
-      <Link to="/dashboard" className="hx-filter" aria-label={t("Mock Tests")}><SlidersHorizontal size={20} /></Link></form>
     <nav className="hx-cats" aria-label={t("For You")}>{cats.map(([l, to, ic], i) => <Link key={l} to={to} className={i === 0 ? "on" : ""} aria-current={i === 0 ? "page" : undefined}><span aria-hidden="true">{ic}</span><b>{l}</b></Link>)}</nav>
   </section>;
 }

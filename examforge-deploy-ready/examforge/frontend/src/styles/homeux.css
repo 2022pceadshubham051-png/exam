@@ -5,7 +5,7 @@
     background: radial-gradient(90% 55% at 88% 0%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 62%), linear-gradient(168deg, var(--brand-2) 0%, var(--brand) 42%, var(--navy) 150%); }
   .hx-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .13; pointer-events: none;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46' fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M23 4l19 19-19 19L4 23z'/%3E%3Ccircle cx='23' cy='23' r='3'/%3E%3C/svg%3E") 0 0 / 46px 46px; }
-  .dark .hx-hero { background: radial-gradient(90% 55% at 88% 0%, color-mix(in srgb, var(--gold) 18%, transparent), transparent 62%), linear-gradient(168deg, #3a2f7a 0%, #261f54 50%, #15112b 130%); }
+  .dark .hx-hero { background: radial-gradient(90% 55% at 88% 0%, color-mix(in srgb, var(--gold) 18%, transparent), transparent 62%), linear-gradient(168deg, #2b3037 0%, #2b3037 50%, #14181d 130%); }
   .hx-top { display: none; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .hx-top .avatar-btn { background: rgb(255 255 255 / .18); border-color: rgb(255 255 255 / .45); color: #fff; }
   .hx-top .menu-pop { color: var(--text); }
@@ -48,7 +48,7 @@
   .tone-navy { background: linear-gradient(135deg, var(--navy), color-mix(in srgb, var(--brand) 70%, var(--navy))); }
   .tone-bad { background: linear-gradient(135deg, #b3261e, #ef6b5f); color: #fff; }
   .tone-ok { background: linear-gradient(135deg, #0c5f73, #17909f); }
-  .dark .tone-brand { background: linear-gradient(135deg, #4b3da6, #2b2260 70%, #15112b); }
+  .dark .tone-brand { background: linear-gradient(135deg, #2b3037, #262a30 70%, #14181d); }
   .hx-slide-deco { position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: radial-gradient(circle at 92% 12%, rgb(255 255 255 / .22) 0 56px, transparent 57px), radial-gradient(circle at 6% 112%, rgb(255 255 255 / .13) 0 96px, transparent 97px), radial-gradient(circle, rgb(255 255 255 / .35) 0 1.4px, transparent 2px) 0 0 / 22px 22px; opacity: .8;
     -webkit-mask-image: linear-gradient(115deg, #000 30%, transparent 85%); mask-image: linear-gradient(115deg, #000 30%, transparent 85%); }
@@ -56,7 +56,7 @@
   .hx-slide-t h2 { margin: 0; font-size: 1.45rem; font-weight: 800; line-height: 1.14; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .hx-slide-t p { margin: 0; font-size: .88rem; opacity: .92; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .hx-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 9px 16px; border-radius: 999px; background: #fff; color: var(--brand); font-weight: 800; font-size: .88rem; box-shadow: 0 3px 0 rgb(0 0 0 / .16); }
-  .dark .hx-cta { color: #2b2260; } .tone-gold .hx-cta { background: var(--navy); color: #fff; }
+  .dark .hx-cta { color: #262a30; } .tone-gold .hx-cta { background: var(--navy); color: #fff; }
   .hx-slide-art { justify-self: end; width: 100%; max-width: 168px; display: grid; place-items: center; }
   .hx-slide-art .poster { aspect-ratio: 4 / 3; border-radius: 16px; transform: rotate(3deg); box-shadow: 0 10px 22px rgb(0 0 0 / .3); border: 3px solid rgb(255 255 255 / .85); }
   .hx-art-ic { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: rgb(255 255 255 / .18); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .3); } .hx-art-ic svg { width: 54px; height: 54px; }
@@ -116,7 +116,7 @@
 /* ---- app-wide theme: the same gradient + rounded, soft-shadow look on every signed-in page ---- */
 @layer components {
   :root { --hx-grad: linear-gradient(168deg, var(--brand-2) 0%, var(--brand) 42%, var(--navy) 150%); --hx-r: 20px; }
-  .dark { --hx-grad: linear-gradient(168deg, #3a2f7a 0%, #261f54 50%, #15112b 130%); }
+  .dark { --hx-grad: linear-gradient(168deg, #2b3037 0%, #2b3037 50%, #14181d 130%); }
 
   /* top bar: brand gradient with the pattern, white lockup */
   .nav { background: var(--hx-grad); border-bottom: 0; box-shadow: 0 4px 18px rgb(10 12 40 / .18); position: sticky; }
@@ -145,7 +145,7 @@
   .page-head::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .13; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46' fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M23 4l19 19-19 19L4 23z'/%3E%3Ccircle cx='23' cy='23' r='3'/%3E%3C/svg%3E") 0 0 / 46px 46px; }
   .page-head h1, .page-head .h1 { color: #fff; font-weight: 800; letter-spacing: -.02em; }
   .page-head .sub, .page-head p { color: rgb(255 255 255 / .86); }
-  .page-head .btn-primary { background: #fff; color: var(--brand); box-shadow: 0 3px 0 rgb(0 0 0 / .16); } .dark .page-head .btn-primary { color: #2b2260; }
+  .page-head .btn-primary { background: #fff; color: var(--brand); box-shadow: 0 3px 0 rgb(0 0 0 / .16); } .dark .page-head .btn-primary { color: #262a30; }
   .page-head .btn:not(.btn-primary) { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .4); color: #fff; } .page-head .btn:not(.btn-primary):hover { background: rgb(255 255 255 / .26); }
 
   /* course cards */
@@ -160,7 +160,7 @@
   .hx-title-act { display: flex; gap: 8px; flex-wrap: wrap; } .hx-title-act .btn { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .4); color: #fff; }
   .hx-tabs { display: inline-flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 999px; background: rgb(8 8 30 / .3); border: 1px solid rgb(255 255 255 / .14); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .hx-tabs button { flex: none; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: rgb(255 255 255 / .86); font: inherit; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
-  .hx-tabs button.on { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgb(0 0 0 / .2); } .dark .hx-tabs button.on { color: #2b2260; }
+  .hx-tabs button.on { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgb(0 0 0 / .2); } .dark .hx-tabs button.on { color: #262a30; }
   .hx-chips { display: flex; gap: 8px; margin: 12px -16px 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; } .hx-chips::-webkit-scrollbar { display: none; }
   .hx-chips button { flex: none; min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .35); background: rgb(255 255 255 / .12); color: #fff; font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
   .hx-chips button.on { background: var(--gold); border-color: var(--gold); color: #2a1c00; }

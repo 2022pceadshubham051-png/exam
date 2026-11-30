@@ -10,7 +10,7 @@ export function StreakFlame({ n }: { n: number }) {
 
 /** Medal by score band. Bands are cosmetic only; they do not change pass/fail or scoring. */
 export function Medal({ pct }: { pct: number }) {
-  const tier = pct >= 85 ? ["Gold", "#f0b429", "#b7791f"] : pct >= 65 ? ["Silver", "#cbd2de", "#7c8698"] : pct >= 40 ? ["Bronze", "#d9955b", "#8f5a2c"] : null;
+  const tier = pct >= 85 ? ["Gold", "#4cb1ff", "#b7791f"] : pct >= 65 ? ["Silver", "#cbd2de", "#7c8698"] : pct >= 40 ? ["Bronze", "#d9955b", "#8f5a2c"] : null;
   if (!tier) return null;
   return <div className="medal" role="img" aria-label={`${tier[0]} medal for ${Math.round(pct)} percent`}>
     <svg width="56" height="78" viewBox="0 0 56 78" aria-hidden="true" focusable="false">

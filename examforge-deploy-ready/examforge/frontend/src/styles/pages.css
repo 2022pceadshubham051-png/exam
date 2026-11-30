@@ -2,11 +2,11 @@
 @layer components {
   /* ---------- auth (login / register / onboarding) ---------- */
   .auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-  .auth-hero { padding: var(--s-12); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-8); background: #1a1138; color: #f3f0ff; }
+  .auth-hero { padding: var(--s-12); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-8); background: #262a30; color: #f3f0ff; }
   .auth-hero h1, .auth-hero .auth-title { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 3.4vw, 2.9rem); line-height: 1.1; letter-spacing: -.01em; }
   .auth-hero .lead { margin-top: var(--s-4); color: #c9c2ea; max-width: 40ch; line-height: 1.6; }
   .auth-points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
-  .auth-points li { padding-left: var(--s-4); border-left: 2px solid #f2c14e; }
+  .auth-points li { padding-left: var(--s-4); border-left: 2px solid #4cb1ff; }
   .auth-points b { display: block; color: #fff; }
   .auth-points span { color: #bdb4e6; font-size: var(--fs-sm); }
   .auth-hero .auth-foot { color: #9b92c9; font-size: var(--fs-xs); }
