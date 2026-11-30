@@ -415,6 +415,7 @@ model Course {
   enrollments Enrollment[]
   reviews CourseReview[]
   coupons Coupon[]
+  liveClasses LiveClass[]
 }
 
 model CourseSubject {
@@ -634,4 +635,21 @@ model Banner {
   clicks Int @default(0)
   createdAt DateTime @default(now())
   @@index([placement, active, priority])
+}
+
+// ---- Live classes: scheduled by the admin, held on YouTube Live / Zoom / Meet. The join link is only sent to people allowed in. ----
+model LiveClass {
+  id String @id @default(cuid())
+  courseId String? // null = open to every signed-in student
+  title String
+  description String?
+  teacher String?
+  startsAt DateTime
+  durationMin Int @default(60)
+  joinUrl String
+  recordingUrl String?
+  published Boolean @default(true)
+  createdAt DateTime @default(now())
+  course Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  @@index([startsAt])
 }

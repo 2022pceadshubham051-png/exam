@@ -117,3 +117,40 @@ courseStudent.get("/attempts/:id/revisit", wrap(async (req, res) => {
   const wrong = a.responses.filter((r: any) => r.isCorrect === false && r.selectedKey).map((r: any) => ({ topic: r.topic as string | null, subject: r.subject as string | null }));
   res.json({ course: { id: c.id, slug: c.slug, title: c.title }, ...revisitStations(wrong, stations, anchor) });
 }));
+
+/** Notes library: every lesson with notes (text or a PDF link) the student may open, so someone who only wants notes never has to open a video.
+ *  Enrolled (ACTIVE) courses in full, free-preview lessons of published courses, and everything for the admin. */
+courseStudent.get("/notes-library", wrap(async (req, res) => {
+  const admin = isAdmin(req);
+  const ids = admin ? [] : (await prisma.enrollment.findMany({ where: { userId: req.user!.id, status: "ACTIVE" }, select: { courseId: true } })).map((e: any) => e.courseId as string);
+  const rows = await prisma.lesson.findMany({
+    where: { AND: [{ OR: [{ notes: { not: null } }, { notesUrl: { not: null } }] }, admin ? {} : { OR: [{ courseId: { in: ids } }, { isPreview: true, course: { published: true } }] }] },
+    select: { id: true, title: true, youtubeId: true, bunnyId: true, notes: true, notesUrl: true, courseId: true, course: { select: { id: true, title: true, slug: true } }, subject: { select: { name: true, position: true } } },
+    orderBy: [{ courseId: "asc" }, { subject: { position: "asc" } }, { position: "asc" }], take: 1500,
+  });
+  res.json(rows.filter((l: any) => (l.notes && l.notes.trim()) || l.notesUrl).map((l: any) => ({
+    id: l.id, title: l.title, subject: l.subject?.name ?? "", course: { id: l.course.id, title: l.course.title, slug: l.course.slug },
+    youtubeId: l.youtubeId ?? null, hasVideo: !!(l.youtubeId || l.bunnyId), hasText: !!(l.notes && l.notes.trim()), notesUrl: l.notesUrl ?? null, locked: !admin && !ids.includes(l.courseId),
+  })));
+}));
+
+/** The lesson's PDF, streamed through the server so the app can show it inside the site (the file host never sees the student, and Drive/Dropbox share links just work).
+ *  Same access rule as the lesson itself. The browser keeps it in app storage only; there is no download button. */
+const directPdfUrl = (u: string) => {
+  const d = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u) ?? /drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/.exec(u); if (d) return `https://drive.google.com/uc?export=download&id=${d[1]}`;
+  if (/dropbox\.com\//.test(u)) return u.replace(/([?&])dl=0/, "$1dl=1");
+  return u;
+};
+const privateHost = (h: string) => /^(localhost|0\.0\.0\.0|\[?::1\]?)$/i.test(h) || /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /\.(local|internal)$/i.test(h);
+courseStudent.get("/notes-library/:lessonId/pdf", wrap(async (req, res) => {
+  await openLesson(req, req.params.lessonId);
+  const l = await prisma.lesson.findUnique({ where: { id: req.params.lessonId }, select: { notesUrl: true } }); if (!l?.notesUrl) throw fail(404, "This lesson has no PDF.");
+  let url: URL; try { url = new URL(directPdfUrl(l.notesUrl)); } catch { throw fail(422, "The PDF link is not valid."); }
+  if (!/^https?:$/.test(url.protocol) || privateHost(url.hostname)) throw fail(422, "The PDF link is not allowed.");
+  let r: Response; try { r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(25_000), headers: { "User-Agent": "Mozilla/5.0 ExamForge" } }); } catch { throw fail(502, "Could not reach the PDF. Try again in a moment."); }
+  if (!r.ok) throw fail(502, "The PDF could not be loaded from its link.");
+  const MAX = 40 * 1024 * 1024; if (Number(r.headers.get("content-length") ?? 0) > MAX) throw fail(413, "This PDF is too large to open here.");
+  const buf = Buffer.from(await r.arrayBuffer()); if (buf.length > MAX) throw fail(413, "This PDF is too large to open here.");
+  if (!buf.subarray(0, 1024).toString("latin1").includes("%PDF-")) throw fail(422, "That link is not a direct PDF file. Ask your teacher to share the PDF itself.");
+  res.set({ "Content-Type": "application/pdf", "Content-Disposition": "inline", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" }).send(buf);
+}));
